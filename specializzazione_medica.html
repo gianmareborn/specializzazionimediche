@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orientamento Specializzazione Medica</title>
+<style>
+  :root {
+    --blue-deep: #0f2d52;
+    --blue-mid:  #1d6fa4;
+    --blue-light:#e8f4fd;
+    --accent:    #2196f3;
+    --green:     #27ae60;
+    --text:      #1a2535;
+    --muted:     #607080;
+    --border:    #d0dce8;
+    --card-bg:   #ffffff;
+    --radius:    12px;
+    --shadow:    0 2px 16px rgba(15,45,82,.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0f5fb;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    background: var(--blue-deep);
+    color: #fff;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  header svg { flex-shrink: 0; }
+  header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: .02em; }
+  header p  { font-size: .78rem; opacity: .75; margin-top: 2px; }
+
+  /* ── Progress bar ── */
+  #progress-wrap {
+    width: 100%;
+    background: #c8ddef;
+    height: 5px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  #progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ── Main container ── */
+  main {
+    width: 100%;
+    max-width: 760px;
+    padding: 32px 20px 60px;
+    flex: 1;
+  }
+
+  /* ── Screens ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Landing ── */
+  #screen-landing {
+    text-align: center;
+    padding-top: 20px;
+  }
+  .landing-icon {
+    width: 80px; height: 80px;
+    background: var(--blue-deep);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  #screen-landing h2 {
+    font-size: 1.7rem;
+    color: var(--blue-deep);
+    margin-bottom: 12px;
+  }
+  #screen-landing .subtitle {
+    color: var(--muted);
+    font-size: .97rem;
+    max-width: 520px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .pill {
+    background: var(--blue-light);
+    color: var(--blue-mid);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: .82rem;
+    font-weight: 500;
+  }
+  .disclaimer {
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 32px;
+    border-radius: 8px;
+    border: none;
+    font-size: .97rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s, transform .1s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1976d2; }
+  .btn-secondary {
+    background: #fff;
+    color: var(--blue-mid);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--blue-light); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 16px;
+    font-size: .88rem;
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* ── Question card ── */
+  #q-counter {
+    font-size: .8rem;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  #q-text {
+    font-size: 1.13rem;
+    line-height: 1.55;
+    color: var(--blue-deep);
+    font-weight: 600;
+    margin-bottom: 24px;
+    min-height: 56px;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .18s, background .18s, box-shadow .18s;
+    font-size: .92rem;
+    color: var(--text);
+    line-height: 1.45;
+    box-shadow: var(--shadow);
+  }
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: var(--blue-light);
+    box-shadow: 0 4px 20px rgba(33,150,243,.13);
+  }
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: #dceefb;
+    box-shadow: 0 4px 20px rgba(33,150,243,.2);
+  }
+  .option-num {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    color: var(--blue-mid);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .8rem;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .option-btn.selected .option-num {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .q-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── Results ── */
+  #screen-results h2 {
+    font-size: 1.5rem;
+    color: var(--blue-deep);
+    margin-bottom: 6px;
+  }
+  #screen-results .results-sub {
+    color: var(--muted);
+    font-size: .9rem;
+    margin-bottom: 28px;
+  }
+
+  .section-title {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 14px;
+    margin-top: 32px;
+  }
+
+  /* Ranking cards */
+  .spec-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .spec-card.top1 { border-color: #f4c430; background: #fffdf0; }
+  .spec-card.top2 { border-color: #b0b8c8; }
+  .spec-card.top3 { border-color: #c8905a; }
+
+  .spec-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .spec-rank {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--blue-mid);
+    width: 28px;
+    flex-shrink: 0;
+  }
+  .spec-card.top1 .spec-rank { color: #c9a800; }
+  .spec-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--blue-deep);
+    flex: 1;
+  }
+  .spec-meta {
+    font-size: .76rem;
+    color: var(--muted);
+    flex-shrink: 0;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .spec-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .spec-bar-track {
+    flex: 1;
+    height: 7px;
+    background: #e0eaf4;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .spec-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width 1s cubic-bezier(.22,.61,.36,1);
+    width: 0%;
+  }
+  .spec-card.top1 .spec-bar-fill { background: #f4c430; }
+  .spec-pct {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--blue-mid);
+    width: 42px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .spec-tag {
+    font-size: .72rem;
+    background: var(--blue-light);
+    color: var(--blue-mid);
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-weight: 500;
+  }
+
+  /* Profile chart */
+  .profile-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .profile-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 38px;
+    align-items: center;
+    gap: 12px;
+    font-size: .83rem;
+  }
+  .profile-label { color: var(--text); font-weight: 500; }
+  .profile-track {
+    height: 8px;
+    background: #dde7f0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .profile-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--blue-mid);
+    transition: width 1.1s cubic-bezier(.22,.61,.36,1);
+    width: 0%;
+  }
+  .profile-val {
+    color: var(--muted);
+    font-size: .78rem;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  /* Results actions */
+  .results-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .note-box {
+    background: #fff8e1;
+    border: 1px solid #f9d030;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: .82rem;
+    color: #6b5500;
+    margin-top: 28px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 520px) {
+    header h1 { font-size: .95rem; }
+    #q-text { font-size: 1rem; }
+    .profile-row { grid-template-columns: 140px 1fr 34px; font-size: .76rem; }
+    .spec-name { font-size: .92rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="16" fill="#1d6fa4"/>
+    <path d="M16 8v16M8 16h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Orientamento alla Specializzazione Medica</h1>
+    <p>Algoritmo basato su profilo comportamentale e motivazionale — 45 specializzazioni ministeriali</p>
+  </div>
+</header>
+
+<div id="progress-wrap"><div id="progress-bar"></div></div>
+
+<main>
+
+  <!-- ── Landing ── -->
+  <div id="screen-landing" class="screen active">
+    <div class="landing-icon">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <path d="M20 4C11.163 4 4 11.163 4 20s7.163 16 16 16 16-7.163 16-16S28.837 4 20 4z" fill="#1d6fa4"/>
+        <path d="M20 12v16M12 20h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Quale specializzazione fa per te?</h2>
+    <p class="subtitle">
+      Un questionario di 52 domande comportamentali e motivazionali.<br>
+      Nessuna domanda menziona esplicitamente una specializzazione.<br>
+      Rispondi in modo spontaneo, senza sovra-analizzare.
+    </p>
+    <div class="pill-row">
+      <span class="pill">52 domande</span>
+      <span class="pill">45 specializzazioni MUR</span>
+      <span class="pill">15 dimensioni latenti</span>
+      <span class="pill">~15 minuti</span>
+      <span class="pill">Nessun dato inviato online</span>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M7 4l6 5-6 5V4z" fill="#fff"/>
+      </svg>
+      Inizia il questionario
+    </button>
+    <p class="disclaimer">
+      Questo strumento supporta la riflessione personale e non sostituisce<br>
+      il counselling con un esperto di orientamento professionale.
+    </p>
+  </div>
+
+  <!-- ── Question ── -->
+  <div id="screen-question" class="screen">
+    <p id="q-counter">Domanda 1 / 52</p>
+    <p id="q-text"></p>
+    <div class="options-list" id="options-list"></div>
+    <div class="q-nav">
+      <button class="btn btn-ghost" id="btn-back" onclick="goBack()">← Indietro</button>
+      <span style="font-size:.8rem;color:var(--muted)" id="q-hint">Seleziona una risposta per continuare</span>
+    </div>
+  </div>
+
+  <!-- ── Results ── -->
+  <div id="screen-results" class="screen">
+    <h2>Il tuo profilo</h2>
+    <p class="results-sub">Compatibilità calcolata su 45 specializzazioni ministeriali.</p>
+
+    <p class="section-title">Top 15 — Specializzazioni più compatibili</p>
+    <div id="ranking-list"></div>
+
+    <p class="section-title">Profilo dimensionale personale</p>
+    <div class="profile-grid" id="profile-grid"></div>
+
+    <div class="note-box">
+      ⚠️ Questo strumento è di supporto alla riflessione e non sostituisce il confronto con un esperto di orientamento. I risultati riflettono tendenze comportamentali e motivazionali, non attitudini cliniche certificate.
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-primary" onclick="window.print()">Stampa / Salva PDF</button>
+      <button class="btn btn-secondary" onclick="restart()">Ricomincia</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─── Dati ─────────────────────────────────────────────────────────────────────
+
+const DIMS = [
+  "manualita","urgenza","continuita","diagnostica","interazione",
+  "ricerca","tecnicita","sistemica","pediatrica","risultati",
+  "stress","lab_retro","prevenzione","tecnologia","comunicazione"
+];
+
+const DIM_LABELS = {
+  manualita:    "Manualità / Precisione procedurale",
+  urgenza:      "Urgenza / Emergenza",
+  continuita:   "Continuità di cura",
+  diagnostica:  "Ragionamento diagnostico",
+  interazione:  "Intensità rel. col paziente",
+  ricerca:      "Ricerca / Orientamento accademico",
+  tecnicita:    "Tecnicità strumentale",
+  sistemica:    "Pensiero sistemico",
+  pediatrica:   "Vocazione pediatrica",
+  risultati:    "Risultati tangibili / rapidi",
+  stress:       "Tolleranza allo stress acuto",
+  lab_retro:    "Laboratorio / Ambiente retrostante",
+  prevenzione:  "Prevenzione / Salute pubblica",
+  tecnologia:   "Tecnologia / Innovazione",
+  comunicazione:"Comunicazione terapeutica"
+};
+
+// Struttura: { q: "testo domanda", opts: [opt1..opt5], w: {dim: weight} }
+const QUESTIONS = [
+  {q:"Quando un oggetto si rompe in casa, qual è la tua reazione più spontanea?",
+   opts:["Chiamo subito qualcuno che lo ripari","Valuto ma raramente intervengo io","Dipende dalla complessità","Di solito provo a farlo da solo","Lo smonto, capisco il problema e lo risolvo io"],
+   w:{manualita:1.0,tecnicita:0.4}},
+
+  {q:"Hai praticato o pratichi attività che richiedono precisione fine delle mani (strumento musicale, scultura, cucito, modellismo, sport di precisione)?",
+   opts:["Mai, non ho interesse","Raramente e senza particolare coinvolgimento","Qualche esperienza occasionale","Sì, con continuità e piacere","È una parte importante del mio tempo libero"],
+   w:{manualita:1.0}},
+
+  {q:"Guardando l'esecuzione di un lavoro artigianale di alta precisione (orologiaio, liutaio, incisore), cosa provi principalmente?",
+   opts:["Ammirazione distante, non mi appartiene","Curiosità intellettuale","Una certa attrazione, ma non è il mio mondo","Forte attrazione e desiderio di imparare","Profonda risonanza — è il tipo di lavoro che mi esalta"],
+   w:{manualita:0.9,risultati:0.4}},
+
+  {q:"In una situazione di crisi improvvisa (un incidente, un malore in pubblico), quale comportamento descrive meglio la tua risposta spontanea?",
+   opts:["Mi agito e cerco di allontanarmi","Rimango fermo ma aspetto che altri agiscano","Partecipo se necessario ma non prendo l'iniziativa","Intervengo attivamente con calma relativa","Mi focalizzo immediatamente, prendo il controllo e coordino"],
+   w:{urgenza:1.0,stress:0.8}},
+
+  {q:"Come vivi la pressione temporale quando devi prendere decisioni importanti?",
+   opts:["Mi paralizza o mi destabilizza","La gestisco a fatica","Non mi entusiasma, ma me la cavo","La trovo stimolante","Mi porta al massimo delle prestazioni"],
+   w:{urgenza:0.8,stress:1.0}},
+
+  {q:"Quanto ti pesa, in linea di principio, l'idea di essere svegliato di notte con frequenza per gestire situazioni critiche?",
+   opts:["Non lo accetterei come stile di vita","Lo tollererei con grande difficoltà","Lo gestisco se necessario, ma non è ideale","Lo accetto come parte del lavoro","Non mi disturba — la variabilità mi stimola"],
+   w:{urgenza:0.6,stress:0.7}},
+
+  {q:"Descrivi la tua capacità di mantenere la concentrazione dopo molte ore consecutive di lavoro intenso.",
+   opts:["Calo rapidamente e commetto molti errori","Calo significativamente","Me la cavo ma non sono al massimo","Mantengo buone prestazioni","Riesco a mantenerla alta anche dopo 8-10 ore"],
+   w:{stress:0.9,manualita:0.3,urgenza:0.4}},
+
+  {q:"In ambito personale, preferisci costruire poche relazioni profonde e durature o mantenere un ampio network di conoscenze più superficiali?",
+   opts:["Preferisco decisamente il network ampio","Tendo al network ampio","Equilibrio tra i due","Tendo alle relazioni profonde","Preferisco decisamente poche relazioni molto profonde"],
+   w:{continuita:0.9,comunicazione:0.5}},
+
+  {q:"Immagina di lavorare su un progetto complesso che richiederà anni prima di vedere risultati tangibili. Come vivi questa prospettiva?",
+   opts:["Con frustrazione — ho bisogno di riscontri rapidi","La accetto con fatica","Neutro, dipende dal contesto","La trovo stimolante","Trovo profondo significato nei percorsi lenti e graduali"],
+   w:{continuita:1.0,ricerca:0.5}},
+
+  {q:"Ti dà più soddisfazione risolvere molti problemi diversi nell'arco di una settimana, o approfondire un unico caso complesso per settimane?",
+   opts:["Decisamente molti problemi diversi","Prevalentemente problemi diversi","Entrambi ugualmente","Prevalentemente approfondire un caso","Decisamente approfondire un caso unico in modo esaustivo"],
+   w:{continuita:0.7,diagnostica:0.6,ricerca:0.4}},
+
+  {q:"Leggendo un romanzo giallo, come ti comporti tipicamente?",
+   opts:["Seguo la storia senza tentare di anticipare","A volte mi chiedo chi è, ma non costruisco teorie","Cerco indizi ma senza sistematicità","Costruisco attivamente ipotesi e le verifico man mano","Non riesco a non tenere traccia mentale degli indizi in modo rigoroso"],
+   w:{diagnostica:1.0}},
+
+  {q:"Di fronte a un problema tecnico o concettuale insolito, qual è il tuo approccio?",
+   opts:["Cerco subito aiuto esterno","Provo brevemente poi chiedo","Ci provo con metodo ma non persevero eccessivamente","Procedo metodicamente raccogliendo informazioni","Mi assorbo completamente finché non ho una spiegazione soddisfacente"],
+   w:{diagnostica:0.9,ricerca:0.5}},
+
+  {q:"Quanto ti incuriosisce trovare connessioni tra fenomeni apparentemente non correlati?",
+   opts:["Non particolarmente","Qualche volta","Con discreta frequenza","Molto, è qualcosa che faccio spesso","È uno dei miei principali piaceri intellettuali"],
+   w:{diagnostica:0.8,sistemica:0.7,ricerca:0.4}},
+
+  {q:"Quanto ti attrae l'idea di raccogliere dati da fonti diverse e integrarli in un'interpretazione complessiva?",
+   opts:["Trovo questo processo stressante e faticoso","Non è il mio punto di forza","Lo faccio adeguatamente","Lo trovo stimolante","È esattamente il tipo di lavoro intellettuale che mi esalta"],
+   w:{diagnostica:1.0,sistemica:0.6}},
+
+  {q:"Come ti senti dopo una lunga giornata in cui hai interagito intensamente con molte persone?",
+   opts:["Esaurito — ho bisogno di stare da solo","Abbastanza stanco","Neutro, dipende dalla giornata","Tutto sommato energizzato","Le interazioni mi danno energia, vorrei continuare"],
+   w:{interazione:1.0,comunicazione:0.5}},
+
+  {q:"Riesci a mantenere equilibrio emotivo quando qualcuno intorno a te è in forte distress emotivo o fisico?",
+   opts:["Vengo travolto dall'emozione","Faccio fatica ma mi gestisco","Riesco abbastanza bene","Rimango presente e funzionale","Il distress altrui mi attiva senza destabilizzarmi"],
+   w:{interazione:0.7,stress:0.6,comunicazione:0.5}},
+
+  {q:"Quanto ti interessa capire il contesto di vita di una persona (famiglia, lavoro, storia personale) quando devi aiutarla?",
+   opts:["Non mi sembra rilevante, preferisco i fatti oggettivi","Solo se strettamente necessario","Abbastanza, ma non è prioritario","Molto, cambia la comprensione del problema","È fondamentale — non si può aiutare senza capire la persona intera"],
+   w:{interazione:0.8,comunicazione:0.9,continuita:0.4}},
+
+  {q:"Ti è mai capitato di leggere articoli scientifici, paper o libri accademici per pura curiosità, senza alcun obbligo?",
+   opts:["Mai","Molto raramente","Qualche volta","Con una certa regolarità","È parte integrante della mia vita intellettuale"],
+   w:{ricerca:1.0}},
+
+  {q:"Ti piace lavorare su problemi per cui non esiste ancora una risposta definita?",
+   opts:["Preferisco nettamente problemi con soluzioni chiare","L'incertezza mi crea disagio","Tolero l'incertezza se necessario","Trovo stimolante l'ambiguità","I problemi irrisolti sono quelli che mi appassionano di più"],
+   w:{ricerca:0.9,diagnostica:0.4}},
+
+  {q:"Quale di questi due contributi professionali ti darebbe più senso?",
+   opts:["Definitivamente aiutare centinaia di pazienti direttamente ogni anno","Decisamente il primo","Entrambi ugualmente","Decisamente il secondo","Definitivamente pubblicare una scoperta che cambia la cura di una malattia a livello globale"],
+   w:{ricerca:1.0,interazione:-0.3}},
+
+  {q:"Quanto ti affascina imparare il funzionamento interno di strumenti complessi (endoscopio, ecografo, apparecchiatura di imaging)?",
+   opts:["Non particolarmente, mi interessa solo il risultato","Qualche interesse superficiale","Un interesse moderato","Mi piace molto capire il funzionamento","È qualcosa che cerco attivamente e mi assorbe"],
+   w:{tecnicita:1.0,tecnologia:0.5,manualita:0.4}},
+
+  {q:"Quanto ti dà soddisfazione eseguire una procedura tecnica ripetuta molte volte fino a raggiungere una perfezione millimetrica?",
+   opts:["La ripetizione mi annoia profondamente","Non è ciò che mi motiva","Apprezzo se c'è un fine chiaro","Trovo soddisfazione nel perfezionarsi","La ricerca della perfezione esecutiva è una fonte primaria di motivazione"],
+   w:{tecnicita:0.9,manualita:0.7,risultati:0.5}},
+
+  {q:"Quando pensi al corpo umano, cosa ti affascina di più?",
+   opts:["La specializzazione di singole strutture anatomiche","Prevalentemente le singole parti","Entrambi ugualmente","Prevalentemente come i sistemi interagiscono","La complessità emergente dall'interazione di tutti i sistemi"],
+   w:{sistemica:1.0,diagnostica:0.4}},
+
+  {q:"Quanto ti coinvolge la gestione di pazienti con molte patologie contemporanee che si influenzano a vicenda?",
+   opts:["Trovo confusivo e stressante","Preferisco casi più definiti","Accetto la complessità","La trovo stimolante","È esattamente il tipo di sfida clinica che mi esalta"],
+   w:{sistemica:1.0,diagnostica:0.7,continuita:0.3}},
+
+  {q:"In che misura ti senti a tuo agio in presenza di bambini piccoli?",
+   opts:["Non particolarmente, preferisco gli adulti","Abbastanza a disagio","Neutro","Mi trovo bene","È una delle interazioni umane che trovo più naturali e gratificanti"],
+   w:{pediatrica:1.0}},
+
+  {q:"Quanto riesci a spiegare concetti complessi in modo accessibile a chi non ha preparazione tecnica (bambini, anziani, persone con bassa scolarità)?",
+   opts:["Faccio molta fatica","Con difficoltà","Me la cavo","Lo faccio con facilità","È qualcosa che mi riesce naturalmente e mi piace fare"],
+   w:{pediatrica:0.6,comunicazione:1.0}},
+
+  {q:"Quale di queste descrizioni risuona di più con il tuo modo di lavorare?",
+   opts:["Processo lungo, risultati sfumati e incerti nel tempo","Processo lungo, risultati graduali","Equilibrio tra i due","Processo definito, risultato tangibile","Intervento preciso, cambiamento immediato e misurabile"],
+   w:{risultati:1.0,urgenza:0.3}},
+
+  {q:"Quanto è importante per te che il tuo contributo sia chiaramente attribuibile al tuo intervento specifico?",
+   opts:["Non è importante, preferisco un impatto collettivo diffuso","Non molto rilevante","Abbastanza importante","Molto importante","Per me è fondamentale vedere l'impatto diretto di ciò che faccio"],
+   w:{risultati:0.9}},
+
+  {q:"Come reagisci quando il risultato del tuo lavoro non è verificabile per settimane o mesi?",
+   opts:["Lo accetto serenamente","Mi adatto facilmente","Dipende dal contesto","Preferisco avere riscontri più rapidi","La mancanza di feedback rapido mi frustra significativamente"],
+   w:{risultati:0.8}},
+
+  {q:"Immagina una giornata lavorativa ideale: quanto tempo vorresti trascorrere in silenzio, concentrato su analisi, dati o immagini, senza contatto diretto con persone?",
+   opts:["Quasi niente — ho bisogno del contatto umano","Poco tempo","Un equilibrio circa 50/50","La maggior parte del tempo","Quasi tutta la giornata — preferisco nettamente l'analisi all'interazione"],
+   w:{lab_retro:1.0,interazione:-0.5}},
+
+  {q:"Quanto ti affascina il mondo della diagnostica basata su immagini, segnali o dati di laboratorio come fonte primaria di informazione clinica?",
+   opts:["Poco, preferisco il contatto diretto col paziente","Un po'","Abbastanza","Molto","Enormemente — trovo affascinante leggere la malattia attraverso questi dati"],
+   w:{lab_retro:0.8,tecnologia:0.7,diagnostica:0.6}},
+
+  {q:"Se potessi scegliere l'impatto del tuo lavoro, quale ti soddisfa di più?",
+   opts:["Curare efficacemente un singolo paziente davanti a me","Decisamente la prima opzione","Entrambe ugualmente","Decisamente la seconda opzione","Ridurre l'incidenza di una malattia in una popolazione di 100.000 persone"],
+   w:{prevenzione:1.0,interazione:-0.3}},
+
+  {q:"Quanto ti interessa comprendere le determinanti sociali, ambientali e comportamentali della malattia?",
+   opts:["Non è il mio interesse principale","Un po'","Abbastanza","Molto","È una delle dimensioni che trovo più significative in medicina"],
+   w:{prevenzione:0.9,sistemica:0.4}},
+
+  {q:"Ti piacerebbe influenzare politiche sanitarie o progettare interventi di prevenzione su scala larga?",
+   opts:["No, preferisco la medicina clinica individuale","Marginalmente","Moderatamente","Sì, mi sembra un lavoro significativo","È uno degli sbocchi che trovo più motivanti"],
+   w:{prevenzione:1.0,ricerca:0.3}},
+
+  {q:"Rispetto alle nuove tecnologie, come ti posizioni tipicamente?",
+   opts:["Aspetto che siano consolidate e ben testate","Sono cauto","Le adotto quando sono abbastanza mature","Sono tra i primi ad adottarle","Cerco attivamente le innovazioni e le integro presto"],
+   w:{tecnologia:1.0}},
+
+  {q:"Quanto ti attrae l'idea di lavorare con tecnologie all'avanguardia (IA, robotica, imaging molecolare, terapie geniche)?",
+   opts:["Non particolarmente, preferisco la medicina tradizionale","Un interesse moderato","Abbastanza","Molto, è un elemento che mi entusiasma","È uno degli aspetti che trovo più eccitanti della medicina moderna"],
+   w:{tecnologia:1.0,ricerca:0.3}},
+
+  {q:"Quanto sei a tuo agio con il continuo aggiornamento tecnico richiesto da specialità in rapida evoluzione?",
+   opts:["Preferirei qualcosa di più stabile","Lo accetto ma non mi entusiasma","È normale e lo accetto","Lo trovo stimolante","Il cambiamento continuo è una fonte primaria di motivazione"],
+   w:{tecnologia:0.8,ricerca:0.3}},
+
+  {q:"Quanto trovi significativo — e non solo strumentale — il lavoro psicologico-relazionale con il paziente?",
+   opts:["È uno strumento, non il cuore del mio interesse","Abbastanza strumentale","È importante ma non prioritario","È una dimensione centrale","È uno degli aspetti più profondi e significativi della medicina"],
+   w:{comunicazione:1.0,interazione:0.6}},
+
+  {q:"In un contesto di lavoro, tendi ad assumere il ruolo di chi facilita la comunicazione tra persone con punti di vista diversi?",
+   opts:["No, preferisco concentrarmi sul mio lavoro tecnico","Raramente","A volte","Spesso","È un ruolo naturale per me che cerco attivamente"],
+   w:{comunicazione:0.8,interazione:0.5}},
+
+  {q:"Quanto trovi significativo accompagnare persone in momenti di grande vulnerabilità (diagnosi grave, fine vita, perdita)?",
+   opts:["È emotivamente troppo pesante per me","Lo affronto ma non è ciò che cerco","Lo accetto come parte del lavoro","Lo trovo profondamente significativo","È uno degli aspetti più umani e importanti che mi attrae della medicina"],
+   w:{comunicazione:0.9,interazione:0.7,continuita:0.4}},
+
+  {q:"Quanto è importante per te l'estetica del risultato del tuo lavoro (bello oltre che funzionale)?",
+   opts:["Non mi interessa, conta solo la funzione","Poco rilevante","Abbastanza","Molto, mi curo dell'aspetto estetico","L'eleganza del risultato è parte integrante della qualità"],
+   w:{manualita:0.5,risultati:0.6}},
+
+  {q:"Quanto preferisci un lavoro dove le variabili sono controllate e l'ambiente è prevedibile?",
+   opts:["Preferisco nettamente l'imprevedibilità","Preferisco un po' di variabilità","Equilibrio","Preferisco un certo ordine","Preferisco nettamente ambienti controllati e protocolli definiti"],
+   w:{lab_retro:0.6,urgenza:-0.6}},
+
+  {q:"Quanto ti pesa lavorare in un contesto dove le persone affrontano malattie croniche inguaribili per tutta la vita?",
+   opts:["Non mi pesa — lo trovo profondamente significativo","Lo gestisco bene","A volte è difficile","È qualcosa che mi appesantisce","È un contesto che fatico a sostenere a lungo termine"],
+   w:{continuita:-0.5,comunicazione:-0.3}},
+
+  {q:"Quanto ti affascina il concetto di 'medicina di precisione' — trattamenti personalizzati basati su genetica e biomarcatori?",
+   opts:["Non particolarmente","Un interesse marginale","Abbastanza","Molto","È uno degli aspetti più entusiasmanti della medicina contemporanea"],
+   w:{ricerca:0.6,tecnologia:0.7,diagnostica:0.4}},
+
+  {q:"Quanto sei a tuo agio nel prendere decisioni irreversibili con informazioni incomplete?",
+   opts:["Mi mette a disagio — ho bisogno di certezza","Lo faccio con difficoltà","Lo faccio se necessario","Lo gestisco bene","Decidere nell'incertezza è uno dei miei punti di forza"],
+   w:{urgenza:0.7,stress:0.6,diagnostica:0.4}},
+
+  {q:"Quanto ti motiva la prospettiva di diventare un riferimento assoluto in un campo molto specifico e delimitato?",
+   opts:["Preferisco la visione d'insieme","Non mi attira molto","Abbastanza","Molto","È esattamente il tipo di carriera che voglio costruire"],
+   w:{tecnicita:0.5,ricerca:0.4}},
+
+  {q:"Quanto spazio occupa la dimensione etica e filosofica della medicina nel tuo interesse?",
+   opts:["Poco, preferisco concentrarmi sulla pratica","Un po'","Abbastanza","Molto","È una delle dimensioni più importanti nella mia scelta professionale"],
+   w:{comunicazione:0.4,prevenzione:0.3,ricerca:0.3}},
+
+  {q:"Quanto ti attrae lavorare con pazienti anziani e le loro problematiche multi-sistemiche?",
+   opts:["Non particolarmente","Abbastanza poco","Neutro","Mi trovo bene","È una delle popolazioni che mi affascina e coinvolge di più"],
+   w:{continuita:0.5,sistemica:0.5,comunicazione:0.4}},
+
+  {q:"Quanto sei disposto ad affrontare un percorso formativo ultra-selettivo e tecnicamente molto impegnativo?",
+   opts:["Preferisco specializzazioni più accessibili","Lo farei solo se necessario","Lo accetto","Non è un deterrente significativo","La difficoltà del percorso è un elemento di attrazione, non di deterrenza"],
+   w:{stress:0.5,manualita:0.3,tecnicita:0.3}},
+
+  {q:"Quanto ti interessa la dimensione legale e forense della medicina?",
+   opts:["Per niente","Poco","Abbastanza","Molto","È qualcosa che trovo genuinamente affascinante"],
+   w:{lab_retro:0.4,diagnostica:0.5}},
+
+  {q:"Quanto ti interessa la dimensione oncologica della medicina (diagnosi, terapia, accompagnamento)?",
+   opts:["È un ambito che eviterei","Non è tra le mie priorità","Mi interessa nella misura in cui è parte della medicina","È un ambito che trovo significativo","È uno degli ambiti che più mi ha mosso verso la medicina"],
+   w:{continuita:0.4,comunicazione:0.5,ricerca:0.3}},
+
+  {q:"Quanto sei interessato alla collaborazione con centri internazionali di ricerca o clinici?",
+   opts:["Preferisco un contesto locale","Non è prioritario","Sarebbe interessante ma non determinante","È un aspetto importante per me","È qualcosa che cerco attivamente"],
+   w:{ricerca:0.7,tecnologia:0.3}},
+];
+
+const SPECS = [
+  {n:"Allergologia e Immunologia Clinica",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.4,continuita:0.7,diagnostica:0.8,interazione:0.6,ricerca:0.7,tecnicita:0.4,sistemica:0.7,pediatrica:0.2,risultati:0.4,stress:0.3,lab_retro:0.3,prevenzione:0.5,tecnologia:0.5,comunicazione:0.5}},
+  {n:"Anestesia, Rianimazione e Terapia Intensiva",a:"Servizi",d:5,p:{manualita:0.7,urgenza:1.0,continuita:0.2,diagnostica:0.7,interazione:0.4,ricerca:0.4,tecnicita:0.9,sistemica:0.8,pediatrica:0.2,risultati:0.7,stress:1.0,lab_retro:0.3,prevenzione:0.2,tecnologia:0.8,comunicazione:0.4}},
+  {n:"Audiologia e Foniatria",a:"Medica",d:4,p:{manualita:0.4,urgenza:0.2,continuita:0.6,diagnostica:0.6,interazione:0.7,ricerca:0.4,tecnicita:0.6,sistemica:0.3,pediatrica:0.4,risultati:0.5,stress:0.2,lab_retro:0.4,prevenzione:0.3,tecnologia:0.6,comunicazione:0.7}},
+  {n:"Cardiologia",a:"Medica",d:5,p:{manualita:0.6,urgenza:0.7,continuita:0.6,diagnostica:0.8,interazione:0.6,ricerca:0.6,tecnicita:0.7,sistemica:0.7,pediatrica:0.1,risultati:0.6,stress:0.7,lab_retro:0.2,prevenzione:0.4,tecnologia:0.7,comunicazione:0.5}},
+  {n:"Chirurgia Generale",a:"Chirurgica",d:5,p:{manualita:1.0,urgenza:0.8,continuita:0.2,diagnostica:0.5,interazione:0.4,ricerca:0.3,tecnicita:0.9,sistemica:0.4,pediatrica:0.0,risultati:0.9,stress:0.9,lab_retro:0.1,prevenzione:0.1,tecnologia:0.6,comunicazione:0.4}},
+  {n:"Chirurgia Maxillo-Facciale",a:"Chirurgica",d:5,p:{manualita:0.9,urgenza:0.5,continuita:0.4,diagnostica:0.5,interazione:0.6,ricerca:0.4,tecnicita:0.9,sistemica:0.2,pediatrica:0.2,risultati:0.9,stress:0.5,lab_retro:0.1,prevenzione:0.1,tecnologia:0.6,comunicazione:0.5}},
+  {n:"Chirurgia Pediatrica",a:"Chirurgica",d:5,p:{manualita:0.9,urgenza:0.7,continuita:0.4,diagnostica:0.5,interazione:0.6,ricerca:0.4,tecnicita:0.9,sistemica:0.4,pediatrica:0.9,risultati:0.9,stress:0.8,lab_retro:0.1,prevenzione:0.1,tecnologia:0.5,comunicazione:0.6}},
+  {n:"Chirurgia Plastica, Ricostruttiva ed Estetica",a:"Chirurgica",d:5,p:{manualita:1.0,urgenza:0.3,continuita:0.5,diagnostica:0.4,interazione:0.7,ricerca:0.4,tecnicita:0.9,sistemica:0.2,pediatrica:0.1,risultati:1.0,stress:0.5,lab_retro:0.1,prevenzione:0.1,tecnologia:0.6,comunicazione:0.6}},
+  {n:"Chirurgia Toracica",a:"Chirurgica",d:5,p:{manualita:0.9,urgenza:0.7,continuita:0.3,diagnostica:0.5,interazione:0.3,ricerca:0.4,tecnicita:0.9,sistemica:0.4,pediatrica:0.0,risultati:0.9,stress:0.8,lab_retro:0.1,prevenzione:0.1,tecnologia:0.6,comunicazione:0.3}},
+  {n:"Chirurgia Vascolare",a:"Chirurgica",d:5,p:{manualita:0.9,urgenza:0.7,continuita:0.4,diagnostica:0.6,interazione:0.4,ricerca:0.4,tecnicita:0.9,sistemica:0.5,pediatrica:0.0,risultati:0.8,stress:0.7,lab_retro:0.1,prevenzione:0.2,tecnologia:0.7,comunicazione:0.3}},
+  {n:"Dermatologia e Venerologia",a:"Medica",d:4,p:{manualita:0.4,urgenza:0.2,continuita:0.6,diagnostica:0.8,interazione:0.6,ricerca:0.5,tecnicita:0.5,sistemica:0.4,pediatrica:0.2,risultati:0.7,stress:0.2,lab_retro:0.2,prevenzione:0.4,tecnologia:0.5,comunicazione:0.5}},
+  {n:"Ematologia",a:"Medica",d:4,p:{manualita:0.3,urgenza:0.5,continuita:0.7,diagnostica:0.8,interazione:0.6,ricerca:0.7,tecnicita:0.5,sistemica:0.7,pediatrica:0.1,risultati:0.5,stress:0.6,lab_retro:0.4,prevenzione:0.2,tecnologia:0.6,comunicazione:0.6}},
+  {n:"Endocrinologia e Malattie del Metabolismo",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.3,continuita:0.9,diagnostica:0.8,interazione:0.7,ricerca:0.6,tecnicita:0.3,sistemica:0.8,pediatrica:0.1,risultati:0.3,stress:0.3,lab_retro:0.3,prevenzione:0.5,tecnologia:0.4,comunicazione:0.6}},
+  {n:"Farmacologia e Tossicologia Clinica",a:"Servizi",d:4,p:{manualita:0.1,urgenza:0.3,continuita:0.2,diagnostica:0.7,interazione:0.2,ricerca:0.9,tecnicita:0.4,sistemica:0.7,pediatrica:0.0,risultati:0.3,stress:0.3,lab_retro:0.8,prevenzione:0.5,tecnologia:0.6,comunicazione:0.3}},
+  {n:"Gastroenterologia",a:"Medica",d:4,p:{manualita:0.6,urgenza:0.4,continuita:0.6,diagnostica:0.8,interazione:0.6,ricerca:0.5,tecnicita:0.7,sistemica:0.6,pediatrica:0.1,risultati:0.6,stress:0.4,lab_retro:0.2,prevenzione:0.3,tecnologia:0.6,comunicazione:0.5}},
+  {n:"Genetica Medica",a:"Medica",d:4,p:{manualita:0.1,urgenza:0.1,continuita:0.5,diagnostica:0.8,interazione:0.6,ricerca:0.9,tecnicita:0.4,sistemica:0.7,pediatrica:0.3,risultati:0.2,stress:0.2,lab_retro:0.6,prevenzione:0.6,tecnologia:0.7,comunicazione:0.7}},
+  {n:"Geriatria",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.4,continuita:0.8,diagnostica:0.7,interazione:0.8,ricerca:0.4,tecnicita:0.2,sistemica:0.9,pediatrica:0.0,risultati:0.3,stress:0.5,lab_retro:0.1,prevenzione:0.5,tecnologia:0.3,comunicazione:0.8}},
+  {n:"Ginecologia e Ostetricia",a:"Chirurgica",d:5,p:{manualita:0.8,urgenza:0.7,continuita:0.6,diagnostica:0.6,interazione:0.7,ricerca:0.4,tecnicita:0.8,sistemica:0.4,pediatrica:0.3,risultati:0.8,stress:0.8,lab_retro:0.1,prevenzione:0.5,tecnologia:0.5,comunicazione:0.6}},
+  {n:"Igiene e Medicina Preventiva",a:"Servizi",d:4,p:{manualita:0.0,urgenza:0.1,continuita:0.3,diagnostica:0.5,interazione:0.3,ricerca:0.8,tecnicita:0.2,sistemica:0.7,pediatrica:0.1,risultati:0.2,stress:0.2,lab_retro:0.4,prevenzione:1.0,tecnologia:0.5,comunicazione:0.5}},
+  {n:"Malattie dell'Apparato Respiratorio",a:"Medica",d:4,p:{manualita:0.4,urgenza:0.6,continuita:0.6,diagnostica:0.7,interazione:0.6,ricerca:0.5,tecnicita:0.5,sistemica:0.6,pediatrica:0.1,risultati:0.5,stress:0.5,lab_retro:0.2,prevenzione:0.4,tecnologia:0.5,comunicazione:0.6}},
+  {n:"Malattie Infettive",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.6,continuita:0.5,diagnostica:0.9,interazione:0.7,ricerca:0.7,tecnicita:0.3,sistemica:0.7,pediatrica:0.1,risultati:0.6,stress:0.6,lab_retro:0.4,prevenzione:0.7,tecnologia:0.5,comunicazione:0.6}},
+  {n:"Medicina d'Emergenza-Urgenza",a:"Servizi",d:4,p:{manualita:0.6,urgenza:1.0,continuita:0.0,diagnostica:0.8,interazione:0.5,ricerca:0.3,tecnicita:0.7,sistemica:0.6,pediatrica:0.2,risultati:0.9,stress:1.0,lab_retro:0.1,prevenzione:0.1,tecnologia:0.5,comunicazione:0.5}},
+  {n:"Medicina del Lavoro e Sicurezza degli Ambienti di Lavoro",a:"Servizi",d:4,p:{manualita:0.1,urgenza:0.2,continuita:0.4,diagnostica:0.6,interazione:0.5,ricerca:0.6,tecnicita:0.3,sistemica:0.6,pediatrica:0.0,risultati:0.2,stress:0.2,lab_retro:0.4,prevenzione:0.9,tecnologia:0.4,comunicazione:0.5}},
+  {n:"Medicina Fisica e Riabilitativa",a:"Servizi",d:4,p:{manualita:0.4,urgenza:0.2,continuita:0.8,diagnostica:0.5,interazione:0.8,ricerca:0.4,tecnicita:0.5,sistemica:0.6,pediatrica:0.2,risultati:0.5,stress:0.3,lab_retro:0.1,prevenzione:0.4,tecnologia:0.6,comunicazione:0.7}},
+  {n:"Medicina Interna",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.5,continuita:0.7,diagnostica:0.9,interazione:0.7,ricerca:0.5,tecnicita:0.3,sistemica:1.0,pediatrica:0.0,risultati:0.4,stress:0.6,lab_retro:0.2,prevenzione:0.3,tecnologia:0.3,comunicazione:0.7}},
+  {n:"Medicina Legale",a:"Servizi",d:4,p:{manualita:0.2,urgenza:0.2,continuita:0.1,diagnostica:0.8,interazione:0.3,ricerca:0.6,tecnicita:0.4,sistemica:0.5,pediatrica:0.0,risultati:0.3,stress:0.4,lab_retro:0.5,prevenzione:0.3,tecnologia:0.4,comunicazione:0.5}},
+  {n:"Medicina Nucleare",a:"Servizi",d:4,p:{manualita:0.2,urgenza:0.3,continuita:0.2,diagnostica:0.8,interazione:0.2,ricerca:0.7,tecnicita:0.7,sistemica:0.5,pediatrica:0.0,risultati:0.5,stress:0.3,lab_retro:0.7,prevenzione:0.2,tecnologia:0.9,comunicazione:0.2}},
+  {n:"Medicina dello Sport",a:"Medica",d:4,p:{manualita:0.3,urgenza:0.4,continuita:0.5,diagnostica:0.6,interazione:0.7,ricerca:0.4,tecnicita:0.4,sistemica:0.5,pediatrica:0.2,risultati:0.5,stress:0.4,lab_retro:0.2,prevenzione:0.7,tecnologia:0.4,comunicazione:0.6}},
+  {n:"Microbiologia e Virologia",a:"Servizi",d:4,p:{manualita:0.4,urgenza:0.3,continuita:0.1,diagnostica:0.7,interazione:0.1,ricerca:0.9,tecnicita:0.7,sistemica:0.5,pediatrica:0.0,risultati:0.5,stress:0.3,lab_retro:1.0,prevenzione:0.6,tecnologia:0.7,comunicazione:0.2}},
+  {n:"Nefrologia",a:"Medica",d:4,p:{manualita:0.4,urgenza:0.5,continuita:0.8,diagnostica:0.8,interazione:0.6,ricerca:0.5,tecnicita:0.5,sistemica:0.7,pediatrica:0.1,risultati:0.4,stress:0.5,lab_retro:0.3,prevenzione:0.4,tecnologia:0.5,comunicazione:0.5}},
+  {n:"Neurochirurgia",a:"Chirurgica",d:6,p:{manualita:1.0,urgenza:0.8,continuita:0.3,diagnostica:0.6,interazione:0.4,ricerca:0.5,tecnicita:1.0,sistemica:0.5,pediatrica:0.1,risultati:0.9,stress:0.9,lab_retro:0.1,prevenzione:0.1,tecnologia:0.7,comunicazione:0.3}},
+  {n:"Neurologia",a:"Medica",d:5,p:{manualita:0.2,urgenza:0.5,continuita:0.7,diagnostica:0.9,interazione:0.6,ricerca:0.7,tecnicita:0.3,sistemica:0.8,pediatrica:0.1,risultati:0.4,stress:0.5,lab_retro:0.3,prevenzione:0.3,tecnologia:0.5,comunicazione:0.6}},
+  {n:"Neuropsichiatria Infantile",a:"Medica",d:5,p:{manualita:0.1,urgenza:0.3,continuita:0.8,diagnostica:0.7,interazione:0.9,ricerca:0.5,tecnicita:0.2,sistemica:0.7,pediatrica:1.0,risultati:0.3,stress:0.5,lab_retro:0.1,prevenzione:0.4,tecnologia:0.3,comunicazione:0.9}},
+  {n:"Oftalmologia",a:"Chirurgica",d:4,p:{manualita:0.9,urgenza:0.4,continuita:0.5,diagnostica:0.6,interazione:0.5,ricerca:0.5,tecnicita:0.9,sistemica:0.2,pediatrica:0.2,risultati:0.9,stress:0.4,lab_retro:0.3,prevenzione:0.3,tecnologia:0.8,comunicazione:0.4}},
+  {n:"Oncologia Medica",a:"Medica",d:4,p:{manualita:0.2,urgenza:0.4,continuita:0.8,diagnostica:0.7,interazione:0.8,ricerca:0.7,tecnicita:0.4,sistemica:0.7,pediatrica:0.1,risultati:0.4,stress:0.7,lab_retro:0.2,prevenzione:0.3,tecnologia:0.5,comunicazione:0.8}},
+  {n:"Ortopedia e Traumatologia",a:"Chirurgica",d:5,p:{manualita:0.9,urgenza:0.7,continuita:0.5,diagnostica:0.5,interazione:0.5,ricerca:0.3,tecnicita:0.9,sistemica:0.3,pediatrica:0.1,risultati:0.9,stress:0.7,lab_retro:0.1,prevenzione:0.2,tecnologia:0.6,comunicazione:0.4}},
+  {n:"Otorinolaringoiatria",a:"Chirurgica",d:4,p:{manualita:0.8,urgenza:0.4,continuita:0.5,diagnostica:0.6,interazione:0.6,ricerca:0.4,tecnicita:0.8,sistemica:0.3,pediatrica:0.3,risultati:0.7,stress:0.4,lab_retro:0.2,prevenzione:0.3,tecnologia:0.6,comunicazione:0.5}},
+  {n:"Patologia Clinica e Biochimica Clinica",a:"Servizi",d:4,p:{manualita:0.3,urgenza:0.4,continuita:0.1,diagnostica:0.8,interazione:0.0,ricerca:0.7,tecnicita:0.7,sistemica:0.6,pediatrica:0.0,risultati:0.4,stress:0.3,lab_retro:1.0,prevenzione:0.3,tecnologia:0.7,comunicazione:0.1}},
+  {n:"Pediatria",a:"Medica",d:5,p:{manualita:0.3,urgenza:0.5,continuita:0.7,diagnostica:0.7,interazione:0.8,ricerca:0.4,tecnicita:0.4,sistemica:0.6,pediatrica:1.0,risultati:0.5,stress:0.6,lab_retro:0.1,prevenzione:0.5,tecnologia:0.4,comunicazione:0.9}},
+  {n:"Psichiatria",a:"Medica",d:4,p:{manualita:0.0,urgenza:0.4,continuita:0.9,diagnostica:0.7,interazione:1.0,ricerca:0.5,tecnicita:0.1,sistemica:0.7,pediatrica:0.2,risultati:0.2,stress:0.6,lab_retro:0.0,prevenzione:0.4,tecnologia:0.2,comunicazione:1.0}},
+  {n:"Radiodiagnostica",a:"Servizi",d:5,p:{manualita:0.4,urgenza:0.5,continuita:0.1,diagnostica:0.9,interazione:0.2,ricerca:0.5,tecnicita:0.8,sistemica:0.7,pediatrica:0.1,risultati:0.6,stress:0.4,lab_retro:0.8,prevenzione:0.2,tecnologia:0.9,comunicazione:0.2}},
+  {n:"Radioterapia",a:"Servizi",d:4,p:{manualita:0.3,urgenza:0.3,continuita:0.7,diagnostica:0.6,interazione:0.6,ricerca:0.6,tecnicita:0.8,sistemica:0.5,pediatrica:0.1,risultati:0.5,stress:0.4,lab_retro:0.5,prevenzione:0.2,tecnologia:0.9,comunicazione:0.5}},
+  {n:"Reumatologia",a:"Medica",d:4,p:{manualita:0.3,urgenza:0.2,continuita:0.9,diagnostica:0.8,interazione:0.7,ricerca:0.6,tecnicita:0.4,sistemica:0.8,pediatrica:0.0,risultati:0.3,stress:0.3,lab_retro:0.2,prevenzione:0.3,tecnologia:0.4,comunicazione:0.6}},
+  {n:"Scienza dell'Alimentazione e Dietetica",a:"Medica",d:4,p:{manualita:0.0,urgenza:0.1,continuita:0.7,diagnostica:0.5,interazione:0.7,ricerca:0.6,tecnicita:0.2,sistemica:0.6,pediatrica:0.2,risultati:0.3,stress:0.1,lab_retro:0.3,prevenzione:0.8,tecnologia:0.3,comunicazione:0.7}},
+  {n:"Urologia",a:"Chirurgica",d:5,p:{manualita:0.8,urgenza:0.5,continuita:0.5,diagnostica:0.6,interazione:0.5,ricerca:0.4,tecnicita:0.9,sistemica:0.3,pediatrica:0.1,risultati:0.8,stress:0.5,lab_retro:0.1,prevenzione:0.2,tecnologia:0.7,comunicazione:0.4}},
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let currentQ = 0;
+const answers = {}; // qIdx -> value 1-5
+
+// ─── Algoritmo ───────────────────────────────────────────────────────────────
+function computeProfile() {
+  const accum = {};
+  DIMS.forEach(d => accum[d] = []);
+  QUESTIONS.forEach((q, idx) => {
+    if (!(idx in answers)) return;
+    const norm = (answers[idx] - 1) / 4;
+    for (const [dim, w] of Object.entries(q.w)) {
+      if (!(dim in accum)) continue;
+      accum[dim].push(w >= 0 ? norm * w : (1 - norm) * Math.abs(w));
+    }
+  });
+  const profile = {};
+  DIMS.forEach(d => {
+    const v = accum[d];
+    profile[d] = v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0.5;
+  });
+  return profile;
+}
+
+function cosineSim(a, b) {
+  let dot=0, ma=0, mb=0;
+  DIMS.forEach(d => {
+    const av = a[d]||0, bv = b[d]||0;
+    dot += av*bv; ma += av*av; mb += bv*bv;
+  });
+  return (ma===0||mb===0) ? 0 : dot/Math.sqrt(ma*mb);
+}
+
+function rankSpecs(profile) {
+  return SPECS
+    .map(s => ({s, score: cosineSim(profile, s.p)}))
+    .sort((a,b) => b.score - a.score);
+}
+
+function explainMatch(profile, spec) {
+  const top = DIMS
+    .filter(d => (profile[d]||0)>0.5 && (spec.p[d]||0)>0.6)
+    .map(d => [profile[d]*spec.p[d], d])
+    .sort((a,b)=>b[0]-a[0])
+    .slice(0,3)
+    .map(([,d]) => DIM_LABELS[d]);
+  return top.length ? top : null;
+}
+
+// ─── UI ──────────────────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgress(n, total) {
+  document.getElementById('progress-bar').style.width = (n/total*100)+'%';
+}
+
+function startQuiz() {
+  currentQ = 0;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  show('screen-question');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const total = QUESTIONS.length;
+  const q = QUESTIONS[currentQ];
+  updateProgress(currentQ, total);
+  document.getElementById('q-counter').textContent = `Domanda ${currentQ+1} / ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('btn-back').style.visibility = currentQ===0 ? 'hidden' : 'visible';
+  document.getElementById('q-hint').textContent = (currentQ in answers)
+    ? 'Clicca un\'altra risposta o prosegui'
+    : 'Seleziona una risposta per continuare';
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const val = i + 1;
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQ]===val ? ' selected' : '');
+    btn.innerHTML = `<span class="option-num">${val}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(val));
+    list.appendChild(btn);
+  });
+}
+
+function selectAnswer(val) {
+  answers[currentQ] = val;
+  // Brief highlight then advance
+  renderQuestion();
+  setTimeout(() => {
+    if (currentQ < QUESTIONS.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  }, 340);
+}
+
+function goBack() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function showResults() {
+  updateProgress(1, 1);
+  const profile = computeProfile();
+  const ranked = rankSpecs(profile);
+  const maxScore = ranked[0].score;
+
+  // Ranking
+  const rankEl = document.getElementById('ranking-list');
+  rankEl.innerHTML = '';
+  ranked.slice(0,15).forEach(({s,score}, i) => {
+    const pct = Math.round((score/maxScore)*100);
+    const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const tags = explainMatch(profile, s);
+    const tagsHtml = tags
+      ? tags.map(t=>`<span class="spec-tag">${t}</span>`).join('')
+      : '<span class="spec-tag">Compatibilità generale</span>';
+
+    const card = document.createElement('div');
+    card.className = `spec-card ${cls}`;
+    card.innerHTML = `
+      <div class="spec-header">
+        <span class="spec-rank">${i+1}</span>
+        <span class="spec-name">${s.n}</span>
+        <span class="spec-meta">Area ${s.a}<br>${s.d} anni</span>
+      </div>
+      <div class="spec-bar-wrap">
+        <div class="spec-bar-track"><div class="spec-bar-fill" data-pct="${pct}"></div></div>
+        <span class="spec-pct">${pct}%</span>
+      </div>
+      <div class="spec-tags">${tagsHtml}</div>`;
+    rankEl.appendChild(card);
+  });
+
+  // Profile
+  const profEl = document.getElementById('profile-grid');
+  profEl.innerHTML = '';
+  DIMS.forEach(d => {
+    const val = profile[d] || 0;
+    const pct = Math.round(val * 100);
+    const row = document.createElement('div');
+    row.className = 'profile-row';
+    row.innerHTML = `
+      <span class="profile-label">${DIM_LABELS[d]}</span>
+      <div class="profile-track"><div class="profile-fill" data-pct="${pct}"></div></div>
+      <span class="profile-val">${pct}%</span>`;
+    profEl.appendChild(row);
+  });
+
+  show('screen-results');
+
+  // Animate bars after paint
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll('.spec-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+    document.querySelectorAll('.profile-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }));
+}
+
+function restart() {
+  show('screen-landing');
+  document.getElementById('progress-bar').style.width = '0%';
+}
+</script>
+</body>
+</html>
